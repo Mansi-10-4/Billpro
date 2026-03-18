@@ -1,0 +1,193 @@
+<div class="billing-container">
+  <div class="page-header">
+    <div>
+      <h1>Create Invoice</h1>
+      <p>Fill in the details to generate a new invoice</p>
+    </div>
+  </div>
+
+  <form [formGroup]="invoiceForm" (ngSubmit)="submit()">
+    <div class="billing-layout">
+      <!-- LEFT: Main Form -->
+      <div class="billing-main">
+
+        <!-- Customer Selection -->
+        <mat-card class="form-card">
+          <mat-card-header>
+            <mat-icon mat-card-avatar class="section-icon blue">person</mat-icon>
+            <mat-card-title>Customer</mat-card-title>
+            <mat-card-subtitle>Select an existing customer</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Select Customer</mat-label>
+              <mat-select formControlName="customerId">
+                <mat-option *ngFor="let c of customers" [value]="c.id">
+                  {{ c.name }} — {{ c.email }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>person_search</mat-icon>
+              <mat-error>Please select a customer</mat-error>
+            </mat-form-field>
+
+            <div *ngIf="selectedCustomer" class="customer-preview">
+              <div class="customer-avatar">{{ selectedCustomer.name.charAt(0) }}</div>
+              <div>
+                <strong>{{ selectedCustomer.name }}</strong>
+                <p>{{ selectedCustomer.email }} · {{ selectedCustomer.phone }}</p>
+                <p class="address">{{ selectedCustomer.address }}</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Products / Line Items -->
+        <mat-card class="form-card">
+          <mat-card-header>
+            <mat-icon mat-card-avatar class="section-icon purple">inventory_2</mat-icon>
+            <mat-card-title>Products</mat-card-title>
+            <mat-card-subtitle>Add items to the invoice</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="items-header">
+              <span class="col-product">Product</span>
+              <span class="col-price">Unit Price</span>
+              <span class="col-qty">Qty</span>
+              <span class="col-subtotal">Subtotal</span>
+              <span class="col-action"></span>
+            </div>
+
+            <div formArrayName="items">
+              <div *ngFor="let item of items.controls; let i = index"
+                   [formGroupName]="i" class="item-row">
+
+                <mat-form-field appearance="outline" class="col-product">
+                  <mat-label>Product</mat-label>
+                  <mat-select formControlName="productId">
+                    <mat-option>
+                      <input class="product-search" placeholder="Search..." (input)="filterProducts($event)" (click)="$event.stopPropagation()">
+                    </mat-option>
+                    <mat-option
+                      *ngFor="let p of filteredProducts"
+                      [value]="p.id"
+                      [disabled]="isProductUsed(p.id, i)">
+                      <div class="product-option">
+                        <span>{{ p.name }}</span>
+                        <span class="product-price">₹{{ p.price }}</span>
+                      </div>
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>Required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="col-price">
+                  <mat-label>Price</mat-label>
+                  <input matInput formControlName="unitPrice" type="number">
+                  <span matPrefix>₹</span>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="col-qty">
+                  <mat-label>Qty</mat-label>
+                  <input matInput formControlName="quantity" type="number" min="1">
+                  <mat-hint *ngIf="item.get('stock')?.value">Max: {{ item.get('stock')?.value }}</mat-hint>
+                  <mat-error *ngIf="item.get('quantity')?.hasError('max')">Exceeds stock</mat-error>
+                  <mat-error *ngIf="item.get('quantity')?.hasError('min')">Min 1</mat-error>
+                </mat-form-field>
+
+                <div class="col-subtotal subtotal-value">
+                  {{ item.get('subtotal')?.value | currency:'INR':'symbol':'1.2-2' }}
+                </div>
+
+                <button mat-icon-button color="warn" type="button"
+                        (click)="removeItem(i)"
+                        [disabled]="items.length === 1"
+                        matTooltip="Remove">
+                  <mat-icon>remove_circle</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <button mat-stroked-button color="primary" type="button" (click)="addItem()" class="add-item-btn">
+              <mat-icon>add</mat-icon> Add Product
+            </button>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Invoice Options -->
+        <mat-card class="form-card">
+          <mat-card-header>
+            <mat-icon mat-card-avatar class="section-icon green">tune</mat-icon>
+            <mat-card-title>Invoice Settings</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="settings-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Tax Rate (%)</mat-label>
+                <input matInput formControlName="taxRate" type="number" min="0" max="100">
+                <span matSuffix>%</span>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Discount (₹)</mat-label>
+                <input matInput formControlName="discountAmount" type="number" min="0">
+                <span matPrefix>₹</span>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Status</mat-label>
+                <mat-select formControlName="status">
+                  <mat-option value="Paid">Paid</mat-option>
+                  <mat-option value="Pending">Pending</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Notes (optional)</mat-label>
+              <textarea matInput formControlName="notes" rows="2" placeholder="Any additional notes..."></textarea>
+            </mat-form-field>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- RIGHT: Summary -->
+      <div class="billing-sidebar">
+        <mat-card class="summary-card">
+          <mat-card-header>
+            <mat-card-title>Invoice Summary</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="summary-lines">
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <span>{{ _subtotal | currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-line">
+                <span>Tax ({{ invoiceForm.get('taxRate')?.value }}%)</span>
+                <span>{{ _tax | currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-line" *ngIf="invoiceForm.get('discountAmount')?.value > 0">
+                <span class="discount">Discount</span>
+                <span class="discount">- {{ invoiceForm.get('discountAmount')?.value | currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+              <mat-divider></mat-divider>
+              <div class="summary-line total-line">
+                <span>Total</span>
+                <span>{{ _total | currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+
+            <div class="action-btns">
+              <button mat-raised-button color="primary" type="submit"
+                      [disabled]="isSaving || invoiceForm.invalid" class="save-btn">
+                <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+                <mat-icon *ngIf="!isSaving">save</mat-icon>
+                {{ isSaving ? 'Creating...' : 'Create Invoice' }}
+              </button>
+              <button mat-stroked-button type="button" (click)="reset()" class="reset-btn">
+                <mat-icon>refresh</mat-icon> Reset
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </form>
+</div>

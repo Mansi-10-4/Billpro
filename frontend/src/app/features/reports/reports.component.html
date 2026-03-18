@@ -1,0 +1,171 @@
+<div class="reports-container">
+  <div class="page-header">
+    <h1>Sales Reports</h1>
+    <p>Analyze your business performance</p>
+  </div>
+
+  <mat-tab-group animationDuration="200ms" class="report-tabs">
+
+    <!-- ===== DAILY SALES ===== -->
+    <mat-tab label="Daily Sales">
+      <div class="tab-content">
+        <!-- Filters -->
+        <mat-card class="filter-card">
+          <div class="filters">
+            <mat-form-field appearance="outline">
+              <mat-label>From Date</mat-label>
+              <input matInput type="date" [(ngModel)]="dailyFrom">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>To Date</mat-label>
+              <input matInput type="date" [(ngModel)]="dailyTo">
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="loadDailySales()">
+              <mat-icon>search</mat-icon> Load Report
+            </button>
+          </div>
+        </mat-card>
+
+        <!-- Summary Cards -->
+        <div class="summary-row" *ngIf="dailySales.length">
+          <mat-card class="summary-stat">
+            <mat-icon>receipt_long</mat-icon>
+            <div>
+              <span class="stat-number">{{ dailyInvoices }}</span>
+              <span class="stat-label">Total Invoices</span>
+            </div>
+          </mat-card>
+          <mat-card class="summary-stat">
+            <mat-icon>attach_money</mat-icon>
+            <div>
+              <span class="stat-number">{{ dailyTotal | currency:'INR':'symbol':'1.0-0' }}</span>
+              <span class="stat-label">Total Revenue</span>
+            </div>
+          </mat-card>
+          <mat-card class="summary-stat">
+            <mat-icon>calculate</mat-icon>
+            <div>
+              <span class="stat-number">{{ dailySales.length }}</span>
+              <span class="stat-label">Active Days</span>
+            </div>
+          </mat-card>
+        </div>
+
+        <!-- Table -->
+        <mat-card class="table-card">
+          <div *ngIf="isLoadingDaily" class="loading-center"><mat-spinner diameter="40"></mat-spinner></div>
+          <table mat-table [dataSource]="dailySales" *ngIf="!isLoadingDaily" class="report-table">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let row">{{ row.date | date:'dd MMM yyyy, EEE' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="invoiceCount">
+              <th mat-header-cell *matHeaderCellDef>Invoices</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="count-badge">{{ row.invoiceCount }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="totalSales">
+              <th mat-header-cell *matHeaderCellDef>Total Sales</th>
+              <td mat-cell *matCellDef="let row">
+                <strong>{{ row.totalSales | currency:'INR':'symbol':'1.2-2' }}</strong>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="totalTax">
+              <th mat-header-cell *matHeaderCellDef>Tax Collected</th>
+              <td mat-cell *matCellDef="let row">{{ row.totalTax | currency:'INR':'symbol':'1.2-2' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="dailyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: dailyColumns;" class="table-row"></tr>
+          </table>
+          <div *ngIf="!isLoadingDaily && dailySales.length === 0" class="empty-state">
+            <mat-icon>bar_chart</mat-icon>
+            <p>No sales data for the selected period</p>
+          </div>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- ===== MONTHLY SALES ===== -->
+    <mat-tab label="Monthly Sales">
+      <div class="tab-content">
+        <!-- Filters -->
+        <mat-card class="filter-card">
+          <div class="filters">
+            <mat-form-field appearance="outline">
+              <mat-label>Year</mat-label>
+              <mat-select [(ngModel)]="selectedYear" (ngModelChange)="loadMonthlySales()">
+                <mat-option *ngFor="let y of years" [value]="y">{{ y }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </mat-card>
+
+        <!-- Summary Cards -->
+        <div class="summary-row" *ngIf="monthlySales.length">
+          <mat-card class="summary-stat">
+            <mat-icon>receipt_long</mat-icon>
+            <div>
+              <span class="stat-number">{{ monthlyInvoices }}</span>
+              <span class="stat-label">Total Invoices</span>
+            </div>
+          </mat-card>
+          <mat-card class="summary-stat">
+            <mat-icon>attach_money</mat-icon>
+            <div>
+              <span class="stat-number">{{ monthlyTotal | currency:'INR':'symbol':'1.0-0' }}</span>
+              <span class="stat-label">Annual Revenue</span>
+            </div>
+          </mat-card>
+        </div>
+
+        <!-- Bar Chart -->
+        <mat-card class="chart-card" *ngIf="monthlySales.length">
+          <mat-card-header>
+            <mat-card-title>Monthly Revenue — {{ selectedYear }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="bar-chart">
+              <div *ngFor="let m of monthlySales" class="bar-item">
+                <div class="bar-wrapper">
+                  <div class="bar-value">{{ m.totalSales | currency:'INR':'symbol':'1.0-0' }}</div>
+                  <div class="bar" [style.height.%]="barWidth(m.totalSales)"></div>
+                </div>
+                <div class="bar-label">{{ m.monthName.slice(0, 3) }}</div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Table -->
+        <mat-card class="table-card">
+          <div *ngIf="isLoadingMonthly" class="loading-center"><mat-spinner diameter="40"></mat-spinner></div>
+          <table mat-table [dataSource]="monthlySales" *ngIf="!isLoadingMonthly" class="report-table">
+            <ng-container matColumnDef="month">
+              <th mat-header-cell *matHeaderCellDef>Month</th>
+              <td mat-cell *matCellDef="let row"><strong>{{ row.monthName }} {{ row.year }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="invoiceCount">
+              <th mat-header-cell *matHeaderCellDef>Invoices</th>
+              <td mat-cell *matCellDef="let row"><span class="count-badge">{{ row.invoiceCount }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="totalSales">
+              <th mat-header-cell *matHeaderCellDef>Total Sales</th>
+              <td mat-cell *matCellDef="let row"><strong>{{ row.totalSales | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="totalTax">
+              <th mat-header-cell *matHeaderCellDef>Tax Collected</th>
+              <td mat-cell *matCellDef="let row">{{ row.totalTax | currency:'INR':'symbol':'1.2-2' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="monthlyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: monthlyColumns;" class="table-row"></tr>
+          </table>
+          <div *ngIf="!isLoadingMonthly && monthlySales.length === 0" class="empty-state">
+            <mat-icon>bar_chart</mat-icon>
+            <p>No data for {{ selectedYear }}</p>
+          </div>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

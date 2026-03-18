@@ -1,0 +1,12 @@
+@use '../customers/customers.component.scss';
+
+.table-toolbar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.category-field { width: 200px; }
+.text-muted { color: #94a3b8; font-size: 12px; }
+code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12px; }

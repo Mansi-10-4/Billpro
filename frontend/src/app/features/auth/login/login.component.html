@@ -1,0 +1,63 @@
+<div class="login-container">
+  <div class="login-left">
+    <div class="left-content">
+      <div class="logo">
+        <mat-icon>receipt</mat-icon>
+        <span>BillPro</span>
+      </div>
+      <h1>Smart Billing<br>Made Simple</h1>
+      <p>Manage invoices, customers, and products with ease. Get real-time insights and generate professional PDFs.</p>
+      <div class="features">
+        <div class="feature-item"><mat-icon>check_circle</mat-icon><span>Invoice Management</span></div>
+        <div class="feature-item"><mat-icon>check_circle</mat-icon><span>Customer Tracking</span></div>
+        <div class="feature-item"><mat-icon>check_circle</mat-icon><span>Sales Reports</span></div>
+        <div class="feature-item"><mat-icon>check_circle</mat-icon><span>PDF Generation</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <div class="card-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your account to continue</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <input matInput formControlName="email" type="email" placeholder="admin@billing.com">
+          <mat-icon matPrefix>email</mat-icon>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('required')">Email is required</mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Invalid email address</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'">
+          <mat-icon matPrefix>lock</mat-icon>
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Password is required</mat-error>
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="login-btn"
+          [disabled]="isLoading || loginForm.invalid">
+          <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+          <span *ngIf="!isLoading">Sign In</span>
+        </button>
+      </form>
+
+      <div class="demo-credentials">
+        <p><strong>Demo Credentials:</strong></p>
+        <p>Email: admin&#64;billing.com</p>
+        <p>Password: Admin&#64;123</p>
+      </div>
+    </div>
+  </div>
+</div>

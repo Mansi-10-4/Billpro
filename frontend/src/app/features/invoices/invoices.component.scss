@@ -1,0 +1,26 @@
+.page-container { max-width: 1400px; }
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px;
+  h1 { font-size: 28px; font-weight: 700; color: #1e293b; margin: 0 0 4px; }
+  p { color: #64748b; margin: 0; }
+}
+.table-card { border-radius: 16px !important; box-shadow: 0 1px 8px rgba(0,0,0,0.06) !important; border: 1px solid #f1f5f9; overflow: hidden; }
+.table-toolbar { padding: 20px 20px 0; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.search-field { width: 300px; }
+.status-field { width: 160px; }
+.table-container { position: relative; min-height: 200px; &.loading { opacity: 0.5; } }
+.loading-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.7); z-index: 10; }
+.data-table { width: 100%; }
+.invoice-num { font-family: monospace; background: #f1f5f9; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #475569; }
+.customer-cell { display: flex; align-items: center; gap: 10px; small { color: #94a3b8; } }
+.mini-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+.item-count { font-size: 12px; color: #64748b; background: #f1f5f9; padding: 2px 8px; border-radius: 12px; }
+.total-amount { color: #1e293b; font-size: 15px; }
+.status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  &.status-paid { background: #d1fae5; color: #065f46; }
+  &.status-pending { background: #fef3c7; color: #92400e; }
+  &.status-cancelled { background: #fee2e2; color: #991b1b; } }
+.table-row { &:hover { background: #f8fafc; cursor: pointer; } }
+.empty-state { text-align: center; padding: 60px 20px; color: #94a3b8;
+  mat-icon { font-size: 56px; width: 56px; height: 56px; margin-bottom: 16px; display: block; }
+  p { font-size: 16px; margin: 0; } }

@@ -1,0 +1,38 @@
+.reports-container { max-width: 1200px; }
+.page-header { margin-bottom: 24px; h1 { font-size: 28px; font-weight: 700; color: #1e293b; margin: 0 0 4px; } p { color: #64748b; margin: 0; } }
+.report-tabs { background: transparent; }
+.tab-content { padding-top: 20px; display: flex; flex-direction: column; gap: 20px; }
+.filter-card { border-radius: 12px !important; box-shadow: 0 1px 6px rgba(0,0,0,0.05) !important; border: 1px solid #f1f5f9; }
+.filters { padding: 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  mat-form-field { min-width: 160px; }
+  button mat-icon { margin-right: 6px; }
+}
+.summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.summary-stat {
+  display: flex !important; flex-direction: row !important; align-items: center; gap: 16px;
+  padding: 20px !important; border-radius: 12px !important; box-shadow: 0 1px 6px rgba(0,0,0,0.05) !important; border: 1px solid #f1f5f9;
+  mat-icon { font-size: 28px; width: 28px; height: 28px; color: #667eea; }
+  div { display: flex; flex-direction: column; }
+  .stat-number { font-size: 22px; font-weight: 700; color: #1e293b; }
+  .stat-label { font-size: 12px; color: #94a3b8; }
+}
+.table-card, .chart-card { border-radius: 12px !important; box-shadow: 0 1px 6px rgba(0,0,0,0.05) !important; border: 1px solid #f1f5f9; overflow: hidden; }
+.loading-center { display: flex; justify-content: center; padding: 60px; }
+.report-table { width: 100%; }
+.count-badge { background: #ede9fe; color: #7c3aed; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.table-row:hover { background: #f8fafc; }
+.empty-state { text-align: center; padding: 60px 20px; color: #94a3b8;
+  mat-icon { font-size: 56px; width: 56px; height: 56px; margin-bottom: 12px; display: block; }
+  p { font-size: 15px; margin: 0; }
+}
+
+// Bar chart
+.bar-chart {
+  display: flex; align-items: flex-end; gap: 12px;
+  height: 200px; padding: 0 8px 0;
+}
+.bar-item { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 8px; height: 100%; }
+.bar-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; width: 100%; }
+.bar-value { font-size: 9px; color: #94a3b8; text-align: center; margin-bottom: 4px; white-space: nowrap; }
+.bar { width: 100%; background: linear-gradient(180deg, #667eea, #764ba2); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.4s ease; }
+.bar-label { font-size: 12px; font-weight: 600; color: #64748b; }
